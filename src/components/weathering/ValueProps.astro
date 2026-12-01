@@ -1,0 +1,20 @@
+---
+import Section from "@/components/Section.astro";
+import { valueProps } from "@/content/weathering";
+---
+
+<Section id="overview">
+  <h2 class="mb-10 text-2xl font-light tracking-tight md:text-3xl">
+    Built for drifting soundscapes
+  </h2>
+  <ul class="grid gap-6 md:grid-cols-2">
+    {
+      valueProps.map((item) => (
+        <li class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
+          <h3 class="mb-2 text-lg text-[var(--color-text)]">{item.title}</h3>
+          <p class="text-[var(--color-text-secondary)]">{item.body}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

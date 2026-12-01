@@ -1,0 +1,41 @@
+---
+export type FooterVariant = "default" | "minimal-dark";
+
+interface Props {
+  variant?: FooterVariant;
+}
+
+const { variant = "default" } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+{
+  variant === "minimal-dark" ? (
+    <footer class="bg-[var(--color-home-bg)] px-[var(--page-padding-x)] py-16 text-center">
+      <p class="text-sm font-light text-[var(--color-nav-muted)]">
+        © {year} Unfound Audio
+      </p>
+    </footer>
+  ) : (
+    <footer class="border-t border-[var(--color-border)] bg-[var(--color-bg-elevated)]">
+      <div class="mx-auto flex max-w-[var(--container-max)] flex-col gap-4 px-[var(--page-padding-x)] py-10 text-sm text-[var(--color-text-muted)] md:flex-row md:items-center md:justify-between">
+        <p>© {year} Unfound Audio. All rights reserved.</p>
+        <ul class="flex flex-wrap gap-6">
+          <li>
+            <a
+              href="/weathering"
+              class="text-[var(--color-text-secondary)] no-underline hover:text-[var(--color-text)]"
+            >
+              Weathering
+            </a>
+          </li>
+          <li>
+            <span class="text-[var(--color-text-muted)]" aria-hidden="true">
+              Social links — TODO (Figma)
+            </span>
+          </li>
+        </ul>
+      </div>
+    </footer>
+  )
+}

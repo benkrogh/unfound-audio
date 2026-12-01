@@ -1,0 +1,49 @@
+---
+import Button from "@/components/Button.astro";
+import { weatheringMeta } from "@/content/weathering";
+---
+
+<section class="relative overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+  <div class="mx-auto grid max-w-[var(--container-max)] gap-10 px-[var(--page-padding-x)] py-16 md:grid-cols-2 md:items-center md:py-24">
+    <div class="flex flex-col gap-6">
+      <img
+        src="/weathering-logo.svg"
+        alt="Weathering"
+        width={212}
+        height={28}
+        class="h-7 w-auto"
+      />
+      <p class="text-sm uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+        {weatheringMeta.tagline}
+      </p>
+      <h1 class="text-3xl font-light leading-tight tracking-tight md:text-4xl lg:text-5xl">
+        Let modulation decide what speaks.
+      </h1>
+      <p class="max-w-xl text-[var(--color-text-secondary)]">
+        {weatheringMeta.pitch}
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <Button href="#">Notify at launch</Button>
+        <Button href="#" variant="secondary">
+          Buy — coming soon
+        </Button>
+      </div>
+    </div>
+    <div
+      class="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)]"
+      role="img"
+      aria-label="Weathering interface preview placeholder"
+    >
+      <div class="flex h-full w-full items-center justify-center p-8 text-center text-sm text-[var(--color-text-muted)]">
+        <p>
+          UI hero image placeholder
+          <br />
+          <span class="text-xs">
+            Add <code class="text-[var(--color-text-secondary)]">public/images/weathering-hero.png</code> or import from
+            <code class="text-[var(--color-text-secondary)]">src/assets/images/</code>
+          </span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

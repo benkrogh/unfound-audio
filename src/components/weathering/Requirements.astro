@@ -1,0 +1,12 @@
+---
+import Section from "@/components/Section.astro";
+import { systemRequirements } from "@/content/weathering";
+---
+
+<Section id="requirements" tight class="border-t border-[var(--color-border)]">
+  <h2 class="mb-4 text-xl font-light tracking-tight">System requirements</h2>
+  <p class="mb-4 text-[var(--color-text-secondary)]">{systemRequirements.summary}</p>
+  <ul class="list-disc space-y-2 pl-5 text-[var(--color-text-secondary)]">
+    {systemRequirements.bullets.map((line) => <li>{line}</li>)}
+  </ul>
+</Section>

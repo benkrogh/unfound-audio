@@ -1,0 +1,75 @@
+---
+export type HeaderVariant = "default" | "overlay";
+
+interface Props {
+  variant?: HeaderVariant;
+}
+
+const { variant = "default" } = Astro.props;
+const pathname = Astro.url.pathname;
+const isOverlay = variant === "overlay";
+
+const overlayNav = [
+  { href: "/#weathering", label: "plugins" },
+  { href: "#about", label: "about" },
+];
+
+const defaultNav = [
+  { href: "/", label: "Home" },
+  { href: "/weathering", label: "Weathering" },
+];
+
+function isActive(href: string) {
+  if (href === "/") return pathname === "/";
+  return pathname.startsWith(href);
+}
+---
+
+{
+  isOverlay ? (
+    <header class="absolute inset-x-0 top-0 z-30">
+      <div class="mx-auto flex max-w-[var(--container-max)] items-center gap-5 px-[var(--page-padding-x)] py-6 sm:gap-8 sm:py-8 md:gap-10 md:py-10">
+        <a href="/" class="shrink-0 no-underline" aria-label="Unfound Audio home">
+          <img src="/images/ua-logo.svg" alt="" width={70} height={40} class="h-7 w-auto sm:h-8 md:h-10" />
+        </a>
+        <nav class="flex items-center gap-5 text-sm sm:gap-8 sm:text-base md:text-lg" aria-label="Primary">
+          {overlayNav.map((item) => (
+            <a
+              href={item.href}
+              class="font-light lowercase text-[var(--color-headline)] no-underline opacity-70 transition-opacity hover:opacity-100"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+  ) : (
+    <header class="border-b border-[var(--color-border)] bg-[var(--color-brand-bar)] text-[var(--color-brand-bar-text)]">
+      <div class="mx-auto flex max-w-[var(--container-max)] items-center justify-between gap-6 px-[var(--page-padding-x)] py-4">
+        <a
+          href="/"
+          class="text-lg font-light tracking-tight text-[var(--color-brand-bar-text)] no-underline hover:text-white"
+        >
+          Unfound Audio
+        </a>
+        <nav class="flex items-center gap-6 text-sm" aria-label="Primary">
+          {defaultNav.map((item) => (
+            <a
+              href={item.href}
+              class:list={[
+                "no-underline transition-colors",
+                isActive(item.href)
+                  ? "text-white"
+                  : "text-[var(--color-brand-bar-text)] opacity-80 hover:text-white hover:opacity-100",
+              ]}
+              aria-current={isActive(item.href) ? "page" : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
+  )
+}

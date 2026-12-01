@@ -1,0 +1,58 @@
+/* Design tokens — align with Weathering UI; override from Figma as needed. */
+:root {
+  /* Neutrals */
+  --color-bg: #f8f7f4;
+  --color-bg-elevated: #efede7;
+  --color-surface: #f0f0f2;
+  --color-surface-muted: #e6e6eb;
+  --color-border: #b7b4ac;
+  --color-border-strong: #7e7c76;
+
+  --color-text: #1b1a18;
+  --color-text-secondary: #4f4d48;
+  --color-text-muted: #8c8982;
+
+  /* Company bar */
+  --color-brand-bar: #593720;
+  --color-brand-bar-text: #f4f2ed;
+
+  /* Module accents */
+  --accent-grain: #f4a553;
+  --accent-saturation: #ea7365;
+  --accent-delay: #44cf6c;
+  --accent-crystal: #33b1fa;
+  --accent-tape: #858f3f;
+  --accent-reverb: #6565ea;
+
+  --font-display: "YWFT Grotesk", system-ui, sans-serif;
+  --font-body: "YWFT Grotesk", system-ui, sans-serif;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+
+  /* Max content width (was 72rem / 1152px) */
+  --container-max: 90rem; /* 1440px */
+  /* Centered product / marketing blocks (e.g. home Weathering) */
+  --showcase-max: 56rem; /* 896px — max-w-4xl */
+  --page-padding-x: 1.25rem; /* 20px */
+
+  /* Marketing / home */
+  --color-home-bg: #000000;
+  --color-headline: #dfe0d3;
+  --color-nav-muted: #8c8982;
+  --color-accent-explore: #ea7365;
+  --color-weathering-subhead: #f2f1ed;
+}
+
+@media (max-width: 639px) {
+  :root {
+    --page-padding-x: 1rem; /* 16px on small phones */
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-padding-x: 2rem; /* 32px */
+  }
+}

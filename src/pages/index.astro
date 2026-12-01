@@ -1,0 +1,20 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import HomeHero from "@/components/home/HomeHero.astro";
+import HomeWeathering from "@/components/home/HomeWeathering.astro";
+
+const description =
+  "Audio effects for explorers, adventurers, and sonic sojourners. Unfound Audio — Weathering generative ambient multi-effect.";
+---
+
+<BaseLayout
+  title="Unfound Audio"
+  description={description}
+  path="/"
+  headerVariant="overlay"
+  footerVariant="minimal-dark"
+  bodyClass="theme-home bg-[var(--color-home-bg)] text-[var(--color-headline)]"
+>
+  <HomeHero />
+  <HomeWeathering />
+</BaseLayout>

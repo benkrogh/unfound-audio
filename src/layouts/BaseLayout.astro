@@ -1,0 +1,60 @@
+---
+import "@/styles/globals.css";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import type { HeaderVariant } from "@/components/Header.astro";
+import type { FooterVariant } from "@/components/Footer.astro";
+import { absoluteUrl, buildSeo, type SeoProps } from "@/lib/seo";
+
+interface Props extends SeoProps {
+  ogImage?: string;
+  headerVariant?: HeaderVariant;
+  footerVariant?: FooterVariant;
+  bodyClass?: string;
+}
+
+const {
+  title,
+  description,
+  path = "/",
+  ogImage = "/og-default.png",
+  headerVariant = "default",
+  footerVariant = "default",
+  bodyClass = "",
+} = Astro.props;
+
+const seo = buildSeo({ title, description, path, ogImage });
+const site = Astro.site ?? new URL("https://unfound.audio");
+const canonical = absoluteUrl(path, site);
+const ogUrl = absoluteUrl(ogImage, site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={seo.title} />
+    <meta property="og:description" content={seo.description} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:site_name" content="Unfound Audio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.title} />
+    <meta name="twitter:description" content={seo.description} />
+    <meta name="twitter:image" content={ogUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class:list={["relative flex min-h-screen flex-col", bodyClass]}>
+    <Header variant={headerVariant} />
+    <main class="flex-1">
+      <slot />
+    </main>
+    <Footer variant={footerVariant} />
+  </body>
+</html>

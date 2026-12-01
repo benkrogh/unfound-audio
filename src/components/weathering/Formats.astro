@@ -1,0 +1,20 @@
+---
+import Section from "@/components/Section.astro";
+import { formats } from "@/content/weathering";
+---
+
+<Section id="formats">
+  <h2 class="mb-10 text-2xl font-light tracking-tight md:text-3xl">Formats</h2>
+  <ul class="grid gap-4 md:grid-cols-2">
+    {
+      formats.map((fmt) => (
+        <li class="flex flex-col gap-1 rounded-lg border border-[var(--color-border)] p-5">
+          <span class="text-sm font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
+            {fmt.label}
+          </span>
+          <p class="text-[var(--color-text-secondary)]">{fmt.detail}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

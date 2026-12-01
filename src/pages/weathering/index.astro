@@ -1,0 +1,26 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import Hero from "@/components/weathering/Hero.astro";
+import ValueProps from "@/components/weathering/ValueProps.astro";
+import FeatureGrid from "@/components/weathering/FeatureGrid.astro";
+import Formats from "@/components/weathering/Formats.astro";
+import Requirements from "@/components/weathering/Requirements.astro";
+import CTASection from "@/components/weathering/CTASection.astro";
+import { weatheringMeta } from "@/content/weathering";
+
+const description = `${weatheringMeta.pitch} VST3, CLAP, AU, and standalone.`;
+---
+
+<BaseLayout
+  title={weatheringMeta.name}
+  description={description}
+  path="/weathering"
+  ogImage="/images/weathering-og.png"
+>
+  <Hero />
+  <ValueProps />
+  <FeatureGrid />
+  <Formats />
+  <Requirements />
+  <CTASection />
+</BaseLayout>

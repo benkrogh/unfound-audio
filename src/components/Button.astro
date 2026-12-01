@@ -1,0 +1,35 @@
+---
+interface Props {
+  href?: string;
+  variant?: "primary" | "secondary" | "ghost";
+  class?: string;
+}
+
+const { href, variant = "primary", class: className = "" } = Astro.props;
+
+const base =
+  "inline-flex items-center justify-center rounded-md px-5 py-2.5 text-sm font-medium no-underline transition-colors";
+
+const variants: Record<NonNullable<Props["variant"]>, string> = {
+  primary:
+    "bg-[var(--color-text)] text-[var(--color-bg)] hover:bg-[var(--color-text-secondary)]",
+  secondary:
+    "border border-[var(--color-border-strong)] bg-[var(--color-surface)] text-[var(--color-text)] hover:bg-[var(--color-surface-muted)]",
+  ghost:
+    "text-[var(--color-text)] hover:text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-muted)]",
+};
+
+const classes = `${base} ${variants[variant]} ${className}`;
+---
+
+{
+  href ? (
+    <a href={href} class={classes}>
+      <slot />
+    </a>
+  ) : (
+    <button type="button" class={classes}>
+      <slot />
+    </button>
+  )
+}

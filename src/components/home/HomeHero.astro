@@ -1,0 +1,159 @@
+---
+const lines = [
+  ["Audio", "effects", "for"],
+  ["explorers,", "adventurers,"],
+  ["and", "sonic", "sojourners."],
+] as const;
+
+const driftDurations = ["16s", "18.5s", "17s", "19s", "20.5s", "18s", "21s", "17.5s", "19.5s"];
+const driftPhases = ["0ms", "400ms", "900ms", "200ms", "1100ms", "600ms", "300ms", "800ms", "500ms"];
+
+let wordIndex = 0;
+
+type WordMeta = {
+  text: string;
+  index: number;
+  enterDelay: string;
+  driftDur: string;
+  driftPhase: string;
+};
+
+const lineWords: WordMeta[][] = lines.map((line) =>
+  line.map((text) => {
+    const meta: WordMeta = {
+      text,
+      index: wordIndex,
+      enterDelay: `${wordIndex * 95}ms`,
+      driftDur: driftDurations[wordIndex % driftDurations.length],
+      driftPhase: driftPhases[wordIndex % driftPhases.length],
+    };
+    wordIndex += 1;
+    return meta;
+  }),
+);
+---
+
+<section
+  id="home-hero"
+  class="hero relative h-[100vh] min-h-[28rem] overflow-hidden bg-[var(--color-home-bg)] hero--in-view"
+>
+  <img
+    src="/images/unfound-header.png"
+    alt=""
+    width={2880}
+    height={2040}
+    class="pointer-events-none absolute inset-0 h-full w-full object-cover object-[68%_100%] sm:object-[74%_100%] md:object-[80%_100%]"
+    loading="eager"
+    decoding="async"
+    fetchpriority="high"
+  />
+  <div
+    class="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[var(--container-max)] px-[var(--page-padding-x)] pb-[clamp(1.75rem,6vh,4.5rem)]"
+  >
+    <h1
+      id="hero-headline"
+      class="hero-headline max-w-[22ch] text-[length:clamp(1.75rem,7.2vw,5.5rem)] font-extralight leading-[1.1] text-[var(--color-headline)] sm:max-w-3xl sm:leading-[1.08] md:max-w-4xl"
+      style="font-weight: 200;"
+    >
+      {
+        lineWords.map((words) => (
+          <span class="hero-headline-line">
+            {words.map((word) => (
+              <span class="hero-word" data-hero-word>
+                <span
+                  class="hero-word-drift"
+                  style={`--enter-delay: ${word.enterDelay}; --drift-dur: ${word.driftDur}; --drift-phase: ${word.driftPhase}`}
+                >
+                  <span class="hero-word-inner">{word.text}</span>
+                </span>
+              </span>
+            ))}
+          </span>
+        ))
+      }
+    </h1>
+  </div>
+</section>
+
+<script>
+  const INFLUENCE_RADIUS = 140;
+  const MAX_REPEL = 10;
+
+  function initHeroMotion() {
+    const hero = document.getElementById("home-hero");
+    const headline = document.getElementById("hero-headline");
+    if (!hero || !headline) return;
+
+    if (hero.dataset.motionInit === "true") return;
+    hero.dataset.motionInit = "true";
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const inView = Boolean(entry?.isIntersecting);
+        hero.classList.toggle("hero--in-view", inView);
+        hero.classList.toggle("hero--out-of-view", !inView);
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(hero);
+
+    if (prefersReduced) return;
+
+    const inners = headline.querySelectorAll<HTMLElement>(".hero-word-inner");
+    let repelEnabled = true;
+    let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const resetRepel = () => {
+      inners.forEach((el) => {
+        el.style.setProperty("--repel-x", "0px");
+        el.style.setProperty("--repel-y", "0px");
+      });
+    };
+
+    const onScroll = () => {
+      repelEnabled = false;
+      resetRepel();
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        repelEnabled = true;
+      }, 120);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("wheel", onScroll, { passive: true });
+
+    headline.addEventListener("pointermove", (event) => {
+      if (!repelEnabled) return;
+
+      const { clientX, clientY } = event;
+
+      inners.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = cx - clientX;
+        const dy = cy - clientY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < INFLUENCE_RADIUS && dist > 0) {
+          const t = 1 - dist / INFLUENCE_RADIUS;
+          const force = t * t * MAX_REPEL;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          el.style.setProperty("--repel-x", `${nx * force}px`);
+          el.style.setProperty("--repel-y", `${ny * force}px`);
+        } else {
+          el.style.setProperty("--repel-x", "0px");
+          el.style.setProperty("--repel-y", "0px");
+        }
+      });
+    });
+
+    headline.addEventListener("pointerleave", resetRepel);
+  }
+
+  initHeroMotion();
+  document.addEventListener("astro:page-load", initHeroMotion);
+</script>

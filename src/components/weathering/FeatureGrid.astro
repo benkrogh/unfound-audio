@@ -1,0 +1,23 @@
+---
+import Section from "@/components/Section.astro";
+import { featureModules } from "@/content/weathering";
+---
+
+<Section id="features" class="bg-[var(--color-bg-elevated)]">
+  <h2 class="mb-10 text-2xl font-light tracking-tight md:text-3xl">
+    Six modules, one generative bus
+  </h2>
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {
+      featureModules.map((mod) => (
+        <li
+          class="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-5"
+          style={`border-left: 4px solid var(${mod.accentVar})`}
+        >
+          <h3 class="mb-2 text-base font-medium">{mod.name}</h3>
+          <p class="text-sm text-[var(--color-text-secondary)]">{mod.description}</p>
+        </li>
+      ))
+    }
+  </ul>
+</Section>

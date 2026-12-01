@@ -1,0 +1,94 @@
+---
+const tagline = "Time made audible: a generative ambient sound studio";
+---
+
+<div
+  class="home-weathering-spacer bg-[var(--color-home-bg)]"
+  aria-hidden="true"
+>
+</div>
+
+<section
+  id="weathering"
+  class="home-weathering scroll-mt-6 bg-[var(--color-home-bg)] px-[var(--page-padding-x)] pb-16 pt-0 md:pb-24 md:scroll-mt-8"
+>
+  <div
+    class="mx-auto flex w-full max-w-[var(--showcase-max)] flex-col items-center text-center"
+  >
+    <img
+      src="/images/weathering-logo.svg"
+      alt="Weathering"
+      width={591}
+      height={78}
+      class="home-weathering-reveal mb-5 h-auto w-full max-w-[min(100%,500px)] md:mb-6"
+      style="--reveal-delay: 0ms"
+    />
+    <p
+      class="home-weathering-reveal weathering-tagline mb-6 max-w-xl text-pretty sm:mb-8 md:max-w-2xl"
+      style="--reveal-delay: 140ms"
+    >
+      {tagline}
+    </p>
+    <div
+      class="home-weathering-reveal mb-10 flex flex-wrap items-center justify-center gap-3 sm:mb-12 sm:gap-3.5"
+      style="--reveal-delay: 280ms"
+    >
+      <span class="weathering-price-pill" aria-label="Price: 25 dollars">
+        $25.00
+      </span>
+      <a
+        href="/weathering"
+        class="weathering-explore-btn inline-flex h-14 items-center justify-center gap-2 rounded-full bg-[var(--color-accent-explore)] px-8 text-[var(--color-home-bg)] no-underline transition-opacity hover:opacity-90"
+      >
+        Explore
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    <img
+      src="/images/weathering-home.png"
+      alt="Weathering plugin interface"
+      width={1200}
+      height={720}
+      class="home-weathering-reveal home-weathering-shot h-auto w-full max-w-full"
+      style="--reveal-delay: 420ms"
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+</section>
+
+<section id="about" class="sr-only" aria-label="About Unfound Audio">
+  <!-- Placeholder anchor for nav; full about page TBD -->
+</section>
+
+<script>
+  function initWeatheringReveal() {
+    const section = document.querySelector<HTMLElement>(".home-weathering");
+    if (!section) return;
+    if (section.dataset.revealInit === "true") return;
+    section.dataset.revealInit = "true";
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      section.classList.add("is-revealed");
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        section.classList.add("is-revealed");
+        observer.disconnect();
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -8% 0px",
+      },
+    );
+
+    observer.observe(section);
+  }
+
+  initWeatheringReveal();
+  document.addEventListener("astro:page-load", initWeatheringReveal);
+</script>
