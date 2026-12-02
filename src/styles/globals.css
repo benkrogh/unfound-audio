@@ -186,6 +186,17 @@
   filter: blur(0);
 }
 
+.home-weathering-shot-wrap {
+  max-width: min(100%, var(--weathering-home-shot-max, 70rem));
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 48%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%);
+}
+
 .home-weathering.is-revealed .home-weathering-shot {
   animation: weathering-shot-drift 14s ease-in-out calc(1.65s + var(--reveal-delay, 0ms))
     infinite;
