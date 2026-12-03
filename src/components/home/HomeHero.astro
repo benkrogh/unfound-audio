@@ -5,17 +5,12 @@ const lines = [
   ["and", "sonic", "sojourners."],
 ] as const;
 
-const driftDurations = ["16s", "18.5s", "17s", "19s", "20.5s", "18s", "21s", "17.5s", "19.5s"];
-const driftPhases = ["0ms", "400ms", "900ms", "200ms", "1100ms", "600ms", "300ms", "800ms", "500ms"];
-
 let wordIndex = 0;
 
 type WordMeta = {
   text: string;
   index: number;
-  enterDelay: string;
-  driftDur: string;
-  driftPhase: string;
+  enterDelayMs: number;
 };
 
 const lineWords: WordMeta[][] = lines.map((line) =>
@@ -23,9 +18,7 @@ const lineWords: WordMeta[][] = lines.map((line) =>
     const meta: WordMeta = {
       text,
       index: wordIndex,
-      enterDelay: `${wordIndex * 95}ms`,
-      driftDur: driftDurations[wordIndex % driftDurations.length],
-      driftPhase: driftPhases[wordIndex % driftPhases.length],
+      enterDelayMs: wordIndex * 95,
     };
     wordIndex += 1;
     return meta;
@@ -47,6 +40,44 @@ const lineWords: WordMeta[][] = lines.map((line) =>
     decoding="async"
     fetchpriority="high"
   />
+  <svg
+    class="pointer-events-none absolute h-0 w-0 overflow-hidden"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <defs>
+      {
+        lineWords.flat().map((word) => (
+          <filter
+            id={`hero-word-grain-${word.index}`}
+            x="-35%"
+            y="-45%"
+            width="170%"
+            height="190%"
+            color-interpolation-filters="sRGB"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.82"
+              numOctaves="2"
+              seed={word.index + 1}
+              result="noise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="noise"
+              scale="0"
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="displaced"
+              data-grain-disp
+            />
+            <feGaussianBlur in="displaced" stdDeviation="0" data-grain-blur />
+          </filter>
+        ))
+      }
+    </defs>
+  </svg>
   <div
     class="absolute inset-x-0 bottom-0 mx-auto w-full max-w-[var(--container-max)] px-[var(--page-padding-x)] pb-[clamp(1.75rem,6vh,4.5rem)]"
   >
@@ -59,11 +90,14 @@ const lineWords: WordMeta[][] = lines.map((line) =>
         lineWords.map((words) => (
           <span class="hero-headline-line">
             {words.map((word) => (
-              <span class="hero-word" data-hero-word>
-                <span
-                  class="hero-word-drift"
-                  style={`--enter-delay: ${word.enterDelay}; --drift-dur: ${word.driftDur}; --drift-phase: ${word.driftPhase}`}
-                >
+              <span
+                class="hero-word"
+                data-hero-word
+                data-word-index={word.index}
+                data-enter-delay={word.enterDelayMs}
+                style={`--enter-delay: ${word.enterDelayMs}ms;`}
+              >
+                <span class="hero-word-drift">
                   <span class="hero-word-inner">{word.text}</span>
                 </span>
               </span>
@@ -76,8 +110,38 @@ const lineWords: WordMeta[][] = lines.map((line) =>
 </section>
 
 <script>
-  const INFLUENCE_RADIUS = 140;
-  const MAX_REPEL = 10;
+  const ENTER_DURATION_MS = 1350;
+  const DRIFT_TIME_CONSTANT_S = 22;
+  const MAX_GRAIN_SCALE = 13;
+  const MAX_BLUR_STD = 3.4;
+  const MIN_OPACITY = 0.45;
+  const SNAP_SPEED = 15;
+  const DRIFT_FOLLOW_SPEED = 3.5;
+
+  type WordState = {
+    wordEl: HTMLElement;
+    driftEl: HTMLElement;
+    innerEl: HTMLElement;
+    filterId: string;
+    dispEl: SVGFEDisplacementMapElement | null;
+    blurEl: SVGFEGaussianBlurElement | null;
+    enterEndMs: number;
+    dirX: number;
+    dirY: number;
+    rotTarget: number;
+    bobFreqX: number;
+    bobFreqY: number;
+    bobPhaseX: number;
+    bobPhaseY: number;
+    driftAge: number;
+    x: number;
+    y: number;
+    rot: number;
+    lastGrain: string;
+    lastBlur: string;
+    lastOpacity: string;
+    filterActive: boolean;
+  };
 
   function initHeroMotion() {
     const hero = document.getElementById("home-hero");
@@ -88,12 +152,13 @@ const lineWords: WordMeta[][] = lines.map((line) =>
     hero.dataset.motionInit = "true";
 
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let isInView = true;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const inView = Boolean(entry?.isIntersecting);
-        hero.classList.toggle("hero--in-view", inView);
-        hero.classList.toggle("hero--out-of-view", !inView);
+        isInView = Boolean(entry?.isIntersecting);
+        hero.classList.toggle("hero--in-view", isInView);
+        hero.classList.toggle("hero--out-of-view", !isInView);
       },
       { threshold: 0.15 },
     );
@@ -101,57 +166,197 @@ const lineWords: WordMeta[][] = lines.map((line) =>
 
     if (prefersReduced) return;
 
-    const inners = headline.querySelectorAll<HTMLElement>(".hero-word-inner");
-    let repelEnabled = true;
-    let scrollTimer: ReturnType<typeof setTimeout> | undefined;
+    const wordEls = Array.from(headline.querySelectorAll<HTMLElement>("[data-hero-word]"));
+    if (wordEls.length === 0) return;
 
-    const resetRepel = () => {
-      inners.forEach((el) => {
-        el.style.setProperty("--repel-x", "0px");
-        el.style.setProperty("--repel-y", "0px");
+    const states: WordState[] = wordEls.map((wordEl, idx) => {
+      const indexAttr = wordEl.dataset.wordIndex ?? String(idx);
+      const enterDelayMs = Number(wordEl.dataset.enterDelay ?? "0");
+      const filterId = `hero-word-grain-${indexAttr}`;
+      const filterEl = document.getElementById(filterId);
+
+      const angleSeed = ((idx * 137.5) % 360) * (Math.PI / 180);
+
+      return {
+        wordEl,
+        driftEl: wordEl.querySelector<HTMLElement>(".hero-word-drift")!,
+        innerEl: wordEl.querySelector<HTMLElement>(".hero-word-inner")!,
+        filterId,
+        dispEl: filterEl?.querySelector<SVGFEDisplacementMapElement>("[data-grain-disp]") ?? null,
+        blurEl: filterEl?.querySelector<SVGFEGaussianBlurElement>("[data-grain-blur]") ?? null,
+        enterEndMs: enterDelayMs + ENTER_DURATION_MS,
+        dirX: Math.cos(angleSeed),
+        dirY: Math.sin(angleSeed),
+        rotTarget: (idx % 2 === 0 ? 1 : -1) * (1.2 + (idx % 3) * 0.65),
+        bobFreqX: 0.28 + (idx % 4) * 0.055,
+        bobFreqY: 0.24 + ((idx + 2) % 5) * 0.05,
+        bobPhaseX: idx * 1.15,
+        bobPhaseY: idx * 0.85 + 0.7,
+        driftAge: 0,
+        x: 0,
+        y: 0,
+        rot: 0,
+        lastGrain: "",
+        lastBlur: "",
+        lastOpacity: "",
+        filterActive: false,
+      };
+    });
+
+    const computeDirections = () => {
+      const hRect = headline.getBoundingClientRect();
+      const hcx = hRect.left + hRect.width / 2;
+      const hcy = hRect.top + hRect.height / 2;
+
+      states.forEach((s, idx) => {
+        const wRect = s.wordEl.getBoundingClientRect();
+        const wcx = wRect.left + wRect.width / 2;
+        const wcy = wRect.top + wRect.height / 2;
+
+        const dx = wcx - hcx;
+        const dy = wcy - hcy;
+        const len = Math.hypot(dx, dy) || 1;
+
+        const angleNudge = ((idx % 3) - 1) * 0.28;
+        const cosN = Math.cos(angleNudge);
+        const sinN = Math.sin(angleNudge);
+        const rx = (dx / len) * cosN - (dy / len) * sinN;
+        const ry = (dx / len) * sinN + (dy / len) * cosN;
+
+        // Bias slightly upward into the open dark space above the headline
+        const biasedY = ry - 0.28;
+        const norm = Math.hypot(rx, biasedY) || 1;
+        s.dirX = rx / norm;
+        s.dirY = biasedY / norm;
       });
     };
 
-    const onScroll = () => {
-      repelEnabled = false;
-      resetRepel();
-      clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(() => {
-        repelEnabled = true;
-      }, 120);
+    computeDirections();
+    window.addEventListener("resize", computeDirections, { passive: true });
+
+    let isHovered = false;
+
+    const setHovered = (hovered: boolean) => {
+      isHovered = hovered;
+      headline.classList.toggle("is-focused", hovered);
     };
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("wheel", onScroll, { passive: true });
+    headline.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "touch") return;
+      setHovered(true);
+    });
 
-    headline.addEventListener("pointermove", (event) => {
-      if (!repelEnabled) return;
+    headline.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "touch") return;
+      setHovered(false);
+    });
 
-      const { clientX, clientY } = event;
-
-      inners.forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        const dx = cx - clientX;
-        const dy = cy - clientY;
-        const dist = Math.hypot(dx, dy);
-
-        if (dist < INFLUENCE_RADIUS && dist > 0) {
-          const t = 1 - dist / INFLUENCE_RADIUS;
-          const force = t * t * MAX_REPEL;
-          const nx = dx / dist;
-          const ny = dy / dist;
-          el.style.setProperty("--repel-x", `${nx * force}px`);
-          el.style.setProperty("--repel-y", `${ny * force}px`);
-        } else {
-          el.style.setProperty("--repel-x", "0px");
-          el.style.setProperty("--repel-y", "0px");
-        }
+    states.forEach((s) => {
+      s.driftEl.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "touch") return;
+        setHovered(true);
       });
     });
 
-    headline.addEventListener("pointerleave", resetRepel);
+    window.addEventListener("blur", () => setHovered(false));
+
+    const startTime = performance.now();
+    let lastTime = startTime;
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (isInView) {
+        const elapsedMs = now - startTime;
+        const totalS = elapsedMs / 1000;
+        const maxDist = Math.min(58, Math.max(28, window.innerWidth * 0.042));
+
+        for (const s of states) {
+          if (elapsedMs < s.enterEndMs) continue;
+
+          if (isHovered) {
+            s.driftAge = 0;
+            const snapAlpha = 1 - Math.exp(-dt * SNAP_SPEED);
+            s.x += (0 - s.x) * snapAlpha;
+            s.y += (0 - s.y) * snapAlpha;
+            s.rot += (0 - s.rot) * snapAlpha;
+
+            if (Math.hypot(s.x, s.y) < 0.08 && Math.abs(s.rot) < 0.02) {
+              s.x = 0;
+              s.y = 0;
+              s.rot = 0;
+            }
+          } else {
+            s.driftAge += dt;
+            const spread = maxDist * (1 - Math.exp(-s.driftAge / DRIFT_TIME_CONSTANT_S));
+            const bobRamp = Math.min(1, s.driftAge / 4);
+            const bobAmp = maxDist * 0.1 * bobRamp;
+
+            const tx =
+              s.dirX * spread + Math.sin(totalS * s.bobFreqX + s.bobPhaseX) * bobAmp;
+            const ty =
+              s.dirY * spread + Math.cos(totalS * s.bobFreqY + s.bobPhaseY) * bobAmp;
+            const trot = s.rotTarget * (spread / maxDist);
+
+            const followAlpha = 1 - Math.exp(-dt * DRIFT_FOLLOW_SPEED);
+            s.x += (tx - s.x) * followAlpha;
+            s.y += (ty - s.y) * followAlpha;
+            s.rot += (trot - s.rot) * followAlpha;
+          }
+
+          s.driftEl.style.transform = `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0) rotate(${s.rot.toFixed(2)}deg)`;
+
+          const dist = Math.hypot(s.x, s.y);
+          const progress = Math.min(1, dist / maxDist);
+          const eased = Math.pow(progress, 1.15);
+
+          const grainScale = eased * MAX_GRAIN_SCALE;
+          const blurStd = eased * MAX_BLUR_STD;
+          const opacity = 1 - eased * (1 - MIN_OPACITY);
+
+          const shouldFilter = blurStd >= 0.04 || grainScale >= 0.15;
+
+          if (shouldFilter) {
+            const grainStr = grainScale.toFixed(2);
+            const blurStr = blurStd.toFixed(2);
+            if (grainStr !== s.lastGrain && s.dispEl) {
+              s.dispEl.setAttribute("scale", grainStr);
+              s.lastGrain = grainStr;
+            }
+            if (blurStr !== s.lastBlur && s.blurEl) {
+              s.blurEl.setAttribute("stdDeviation", blurStr);
+              s.lastBlur = blurStr;
+            }
+            if (!s.filterActive) {
+              s.innerEl.style.filter = `url(#${s.filterId})`;
+              s.filterActive = true;
+            }
+          } else if (s.filterActive) {
+            s.innerEl.style.filter = "none";
+            s.filterActive = false;
+            if (s.dispEl) {
+              s.dispEl.setAttribute("scale", "0");
+              s.lastGrain = "0";
+            }
+            if (s.blurEl) {
+              s.blurEl.setAttribute("stdDeviation", "0");
+              s.lastBlur = "0";
+            }
+          }
+
+          const opacityStr = opacity.toFixed(3);
+          if (opacityStr !== s.lastOpacity) {
+            s.innerEl.style.opacity = opacityStr;
+            s.lastOpacity = opacityStr;
+          }
+        }
+      }
+
+      requestAnimationFrame(tick);
+    };
+
+    requestAnimationFrame(tick);
   }
 
   initHeroMotion();
