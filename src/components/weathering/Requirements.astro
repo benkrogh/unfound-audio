@@ -3,10 +3,14 @@ import Section from "@/components/Section.astro";
 import { systemRequirements } from "@/content/weathering";
 ---
 
-<Section id="requirements" tight class="border-t border-[var(--color-border)]">
-  <h2 class="mb-4 text-xl font-light tracking-tight">System requirements</h2>
-  <p class="mb-4 text-[var(--color-text-secondary)]">{systemRequirements.summary}</p>
-  <ul class="list-disc space-y-2 pl-5 text-[var(--color-text-secondary)]">
+<Section id="requirements" tight class="border-t border-white/10 bg-[var(--color-home-bg)]">
+  <h2 class="mb-4 text-xl font-extralight tracking-tight text-[var(--color-headline)]">
+    System requirements
+  </h2>
+  <p class="mb-4 text-sm font-extralight text-[var(--color-weathering-subhead)]/70">
+    {systemRequirements.summary}
+  </p>
+  <ul class="list-disc space-y-2 pl-5 text-sm font-extralight text-[var(--color-weathering-subhead)]/65">
     {systemRequirements.bullets.map((line) => <li>{line}</li>)}
   </ul>
 </Section>

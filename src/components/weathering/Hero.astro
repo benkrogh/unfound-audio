@@ -1,49 +1,73 @@
 ---
-import Button from "@/components/Button.astro";
 import { weatheringMeta } from "@/content/weathering";
 ---
 
-<section class="relative overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-bg)]">
-  <div class="mx-auto grid max-w-[var(--container-max)] gap-10 px-[var(--page-padding-x)] py-16 md:grid-cols-2 md:items-center md:py-24">
-    <div class="flex flex-col gap-6">
+<section class="relative overflow-hidden bg-[var(--color-home-bg)]">
+  <!-- Header banner using only the bottom portion of the homepage hero image -->
+  <div class="relative flex min-h-[22rem] items-end justify-center overflow-hidden px-[var(--page-padding-x)] pb-14 pt-28 sm:min-h-[26rem] sm:pb-16 sm:pt-32 md:min-h-[30rem] md:pb-20 md:pt-36">
+    <img
+      src="/images/unfound-header.png"
+      alt=""
+      width={2880}
+      height={2040}
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover object-[68%_100%] sm:object-[74%_100%] md:object-[80%_100%]"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+    />
+    <div
+      class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[var(--color-home-bg)] via-[var(--color-home-bg)]/60 to-transparent"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative z-10 mx-auto flex w-full max-w-[var(--showcase-max)] flex-col items-center text-center">
+      <h1 class="sr-only">{weatheringMeta.name} — {weatheringMeta.category}</h1>
       <img
-        src="/weathering-logo.svg"
+        src="/images/weathering-logo.svg"
         alt="Weathering"
-        width={212}
-        height={28}
-        class="h-7 w-auto"
+        width={591}
+        height={78}
+        class="mb-4 h-auto w-full max-w-[min(100%,460px)] sm:mb-5 sm:max-w-[min(100%,500px)]"
       />
-      <p class="text-sm uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+      <p class="weathering-tagline max-w-xl text-pretty md:max-w-2xl">
         {weatheringMeta.tagline}
       </p>
-      <h1 class="text-3xl font-light leading-tight tracking-tight md:text-4xl lg:text-5xl">
-        Let modulation decide what speaks.
-      </h1>
-      <p class="max-w-xl text-[var(--color-text-secondary)]">
-        {weatheringMeta.pitch}
-      </p>
-      <div class="flex flex-wrap gap-3">
-        <Button href="#">Notify at launch</Button>
-        <Button href="#" variant="secondary">
-          Buy — coming soon
-        </Button>
-      </div>
     </div>
-    <div
-      class="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)]"
-      role="img"
-      aria-label="Weathering interface preview placeholder"
-    >
-      <div class="flex h-full w-full items-center justify-center p-8 text-center text-sm text-[var(--color-text-muted)]">
-        <p>
-          UI hero image placeholder
-          <br />
-          <span class="text-xs">
-            Add <code class="text-[var(--color-text-secondary)]">public/images/weathering-hero.png</code> or import from
-            <code class="text-[var(--color-text-secondary)]">src/assets/images/</code>
-          </span>
-        </p>
-      </div>
+  </div>
+
+  <!-- Pitch, actions, and plugin screenshot -->
+  <div class="mx-auto flex w-full max-w-[var(--showcase-max)] flex-col items-center px-[var(--page-padding-x)] pb-12 pt-4 text-center md:pb-16">
+    <p class="mb-8 max-w-2xl text-base font-extralight leading-relaxed text-[var(--color-weathering-subhead)]/80 sm:text-lg">
+      {weatheringMeta.pitch}
+    </p>
+    <div class="mb-12 flex flex-wrap items-center justify-center gap-3 sm:mb-14 sm:gap-3.5">
+      <span class="weathering-price-pill" aria-label="Price: 25 dollars">
+        {weatheringMeta.price}
+      </span>
+      <a
+        href="#buy"
+        class="weathering-explore-btn inline-flex h-14 items-center justify-center gap-2 rounded-full bg-[var(--color-accent-explore)] px-8 text-[var(--color-home-bg)] no-underline transition-opacity hover:opacity-90"
+      >
+        Notify at launch
+      </a>
+      <a
+        href="#signal-flow"
+        class="inline-flex h-14 items-center justify-center rounded-full border border-white/15 px-7 text-base font-light text-[var(--color-headline)] no-underline transition-colors hover:border-white/35 hover:bg-white/5"
+      >
+        Signal chain ↓
+      </a>
     </div>
+  </div>
+
+  <div class="home-weathering-shot-wrap mx-auto w-full px-[var(--page-padding-x)]">
+    <img
+      src="/images/weathering-home.png"
+      alt="Weathering plugin interface showing modulation tower, four serial processors, and Tape and Space output stages"
+      width={1120}
+      height={672}
+      class="h-auto w-full"
+      loading="eager"
+      decoding="async"
+    />
   </div>
 </section>
