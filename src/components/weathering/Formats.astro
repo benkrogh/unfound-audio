@@ -3,16 +3,20 @@ import Section from "@/components/Section.astro";
 import { formats } from "@/content/weathering";
 ---
 
-<Section id="formats">
-  <h2 class="mb-10 text-2xl font-light tracking-tight md:text-3xl">Formats</h2>
+<Section id="formats" class="border-t border-white/10 bg-[var(--color-home-bg)]">
+  <h2 class="mb-10 text-2xl font-extralight tracking-tight text-[var(--color-headline)] md:text-3xl">
+    Formats
+  </h2>
   <ul class="grid gap-4 md:grid-cols-2">
     {
       formats.map((fmt) => (
-        <li class="flex flex-col gap-1 rounded-lg border border-[var(--color-border)] p-5">
-          <span class="text-sm font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
+        <li class="flex flex-col gap-1.5 rounded-xl border border-white/10 bg-white/[0.02] p-5">
+          <span class="text-xs font-light uppercase tracking-[0.18em] text-[var(--color-accent-explore)]">
             {fmt.label}
           </span>
-          <p class="text-[var(--color-text-secondary)]">{fmt.detail}</p>
+          <p class="text-sm font-extralight text-[var(--color-weathering-subhead)]/75">
+            {fmt.detail}
+          </p>
         </li>
       ))
     }

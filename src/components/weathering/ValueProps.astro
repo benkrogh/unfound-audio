@@ -1,20 +1,83 @@
 ---
 import Section from "@/components/Section.astro";
-import { valueProps } from "@/content/weathering";
+import { signalChain, triggerModes, valueProps, weatheringMeta } from "@/content/weathering";
 ---
 
-<Section id="overview">
-  <h2 class="mb-10 text-2xl font-light tracking-tight md:text-3xl">
-    Built for drifting soundscapes
-  </h2>
-  <ul class="grid gap-6 md:grid-cols-2">
+<Section id="signal-flow" class="bg-[var(--color-home-bg)]">
+  <div class="mb-14 max-w-2xl">
+    <p class="mb-3 text-xs font-light uppercase tracking-[0.22em] text-[var(--color-accent-explore)]">
+      How it works
+    </p>
+    <h2 class="text-2xl font-extralight tracking-tight text-[var(--color-headline)] md:text-4xl">
+      {weatheringMeta.headline}
+    </h2>
+    <p class="mt-4 text-base font-extralight leading-relaxed text-[var(--color-weathering-subhead)]/70">
+      {weatheringMeta.onboardingLine}
+    </p>
+  </div>
+
+  <!-- Linear signal diagram: mod -> four FX -> tape/space -->
+  <div class="mb-16 grid gap-4 md:grid-cols-3">
+    {
+      signalChain.map((step, index) => (
+        <div class="relative rounded-xl border border-white/10 bg-white/[0.03] p-6">
+          <p class="mb-2 text-xs font-light uppercase tracking-[0.2em] text-[var(--color-nav-muted)]">
+            {step.stage}
+          </p>
+          <h3 class="mb-2 text-lg font-light text-[var(--color-headline)]">
+            {step.name}
+          </h3>
+          <p class="text-sm font-extralight leading-relaxed text-[var(--color-weathering-subhead)]/65">
+            {step.detail}
+          </p>
+          {index < signalChain.length - 1 && (
+            <span
+              class="pointer-events-none absolute -right-3 top-1/2 hidden -translate-y-1/2 text-sm text-[var(--color-nav-muted)] md:block"
+              aria-hidden="true"
+            >
+              →
+            </span>
+          )}
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- Core differentiators -->
+  <ul class="mb-16 grid gap-5 md:grid-cols-2">
     {
       valueProps.map((item) => (
-        <li class="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-6">
-          <h3 class="mb-2 text-lg text-[var(--color-text)]">{item.title}</h3>
-          <p class="text-[var(--color-text-secondary)]">{item.body}</p>
+        <li class="rounded-xl border border-white/10 bg-white/[0.02] p-6 transition-colors hover:border-white/20">
+          <h3 class="mb-2 text-lg font-light text-[var(--color-headline)]">{item.title}</h3>
+          <p class="text-sm font-extralight leading-relaxed text-[var(--color-weathering-subhead)]/70">
+            {item.body}
+          </p>
         </li>
       ))
     }
   </ul>
+
+  <!-- Three trigger modes -->
+  <div class="border-t border-white/10 pt-12">
+    <h3 class="mb-6 text-sm font-light uppercase tracking-[0.2em] text-[var(--color-nav-muted)]">
+      Three ways to trigger the chain
+    </h3>
+    <ul class="grid gap-4 md:grid-cols-3">
+      {
+        triggerModes.map((mode) => (
+          <li class="rounded-xl border border-white/10 bg-white/[0.02] p-5">
+            <div class="mb-2 flex items-baseline justify-between gap-2">
+              <span class="text-base font-light text-[var(--color-headline)]">{mode.name}</span>
+              <span class="text-xs font-light uppercase tracking-wider text-[var(--color-accent-explore)]">
+                {mode.feel}
+              </span>
+            </div>
+            <p class="text-sm font-extralight leading-relaxed text-[var(--color-weathering-subhead)]/65">
+              {mode.description}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
 </Section>

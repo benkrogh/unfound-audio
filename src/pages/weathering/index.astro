@@ -3,6 +3,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import Hero from "@/components/weathering/Hero.astro";
 import ValueProps from "@/components/weathering/ValueProps.astro";
 import FeatureGrid from "@/components/weathering/FeatureGrid.astro";
+import Presets from "@/components/weathering/Presets.astro";
 import Formats from "@/components/weathering/Formats.astro";
 import Requirements from "@/components/weathering/Requirements.astro";
 import CTASection from "@/components/weathering/CTASection.astro";
@@ -16,10 +17,14 @@ const description = `${weatheringMeta.pitch} VST3, CLAP, AU, and standalone.`;
   description={description}
   path="/weathering"
   ogImage="/images/weathering-og.png"
+  headerVariant="overlay"
+  footerVariant="minimal-dark"
+  bodyClass="theme-home bg-[var(--color-home-bg)] text-[var(--color-headline)]"
 >
   <Hero />
   <ValueProps />
   <FeatureGrid />
+  <Presets />
   <Formats />
   <Requirements />
   <CTASection />
