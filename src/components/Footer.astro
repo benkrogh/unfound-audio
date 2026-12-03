@@ -1,5 +1,5 @@
 ---
-export type FooterVariant = "default" | "minimal-dark";
+export type FooterVariant = "default" | "minimal-dark" | "about";
 
 interface Props {
   variant?: FooterVariant;
@@ -15,6 +15,31 @@ const year = new Date().getFullYear();
       <p class="text-sm font-light text-[var(--color-nav-muted)]">
         © {year} Unfound Audio
       </p>
+    </footer>
+  ) : variant === "about" ? (
+    <footer class="overflow-hidden bg-[var(--color-home-bg)] pt-16 sm:pt-20">
+      <div class="mx-auto flex max-w-[var(--container-max)] items-center justify-between px-[var(--page-padding-x)] pb-8 text-sm font-light sm:pb-10 sm:text-base">
+        <p class="text-[var(--color-headline)]">© {year} Unfound Audio</p>
+        <a
+          href="https://www.instagram.com/unfoundaudio"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[#ea6324] no-underline transition-opacity hover:opacity-80"
+        >
+          Instagram
+        </a>
+      </div>
+      <div class="w-full overflow-hidden" aria-hidden="true">
+        <img
+          src="/images/unfound-logotype.svg"
+          alt=""
+          width={293}
+          height={26}
+          class="-mb-[1.2vw] -ml-[2%] block h-auto w-[104%] max-w-none select-none opacity-[0.32]"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
     </footer>
   ) : (
     <footer class="border-t border-[var(--color-border)] bg-[var(--color-bg-elevated)]">

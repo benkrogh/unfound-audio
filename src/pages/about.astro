@@ -1,0 +1,250 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const description =
+  "Searching for sounds beyond the horizon. About Unfound Audio — human-designed, affordable audio plugins crafted in Oregon by Ben Krogh.";
+---
+
+<BaseLayout
+  title="About"
+  description={description}
+  path="/about"
+  headerVariant="overlay"
+  footerVariant="about"
+  bodyClass="theme-home bg-[var(--color-home-bg)] text-[var(--color-headline)]"
+>
+  <section class="relative overflow-x-clip bg-[var(--color-home-bg)]">
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 h-[clamp(24rem,56vw,44rem)] overflow-hidden"
+      aria-hidden="true"
+    >
+      <img
+        src="/images/unfound-header.png"
+        alt=""
+        width={2880}
+        height={2040}
+        class="h-full w-full object-cover object-[75%_15%] sm:object-[80%_15%]"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-b from-transparent via-black/30 to-[var(--color-home-bg)]"
+      >
+      </div>
+    </div>
+
+    <div class="relative z-10 pt-[clamp(7.5rem,18vw,14rem)] pb-8 sm:pb-12">
+      <svg
+        class="pointer-events-none absolute h-0 w-0 overflow-hidden"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <filter
+            id="about-logotype-grain"
+            x="-25%"
+            y="-350%"
+            width="150%"
+            height="800%"
+            color-interpolation-filters="sRGB"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.55"
+              numOctaves="2"
+              seed="7"
+              result="noise"
+            />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="noise"
+              scale="0"
+              xChannelSelector="R"
+              yChannelSelector="G"
+              result="displaced"
+              data-about-grain-disp
+            />
+            <feGaussianBlur
+              in="displaced"
+              stdDeviation="0"
+              data-about-grain-blur
+            />
+          </filter>
+        </defs>
+      </svg>
+      <div class="w-full">
+        <svg
+          id="about-logotype"
+          viewBox="0 0 293 26"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          role="img"
+          aria-label="Unfound Audio"
+          class="-ml-[2%] block h-auto w-[104%] max-w-none select-none overflow-visible will-change-[opacity,filter]"
+        >
+          <path
+            d="M118.057 0.384766V3.73535L118.069 13.6025C118.072 16.7991 118.3 21.1488 115.773 23.542C112.28 26.8299 103.324 26.8018 99.8906 23.5703C97.1392 20.9802 97.6385 15.3651 97.6396 11.8672L97.6475 0.382812L101.179 0.383789L101.168 11.8525C101.165 17.9562 99.9651 22.5033 107.654 22.5928C115.755 22.687 114.545 17.972 114.544 11.8164L114.533 0.382812L118.057 0.384766ZM3.56543 11.9473C3.5624 17.7881 2.3285 22.613 10.1436 22.5918C18.0525 22.5704 16.9239 18.348 16.9229 11.9629L16.9131 0.383789L20.4561 0.382812L20.459 3.73535C20.4558 8.09594 20.5153 12.5191 20.4531 16.8594C20.3533 23.8114 16.4733 25.9498 10.1377 25.9365C-0.689432 25.9139 0.00461133 19.5875 0.0107422 11.418L0.0214844 0.382812H3.57324L3.56543 11.9473ZM227.34 3.73535L227.348 14.7891C227.363 22.6358 225.397 25.8987 217.047 25.9365C206.245 25.9854 206.874 19.6315 206.888 11.3896L206.903 0.383789L210.447 0.382812L210.436 11.9551C210.433 17.8269 209.214 22.6058 217.062 22.5938C224.951 22.5814 223.817 18.227 223.815 11.8408L223.804 0.382812H227.34V3.73535ZM279.088 0.0175781C282.439 -0.131868 286.833 0.631435 289.403 3.01074C294.081 7.34271 294.125 17.7122 289.95 22.3828C287.547 25.0705 283.782 25.782 280.318 25.9268C276.929 25.9749 272.854 25.4319 270.185 23.0977C265.352 18.8726 265.263 8.52643 269.274 3.75879C271.707 0.868094 275.506 0.265336 279.071 0.0185547L279.088 0.0175781ZM80.8457 0.0244141C88.7323 -0.249692 94.2941 3.00765 94.7539 11.3115C95.2604 20.4646 91.8425 25.3242 82.5762 25.9209C79.0748 25.9912 74.925 25.5514 72.123 23.1416C67.2423 18.9439 67.1288 8.56112 71.1348 3.77539C73.5219 0.924126 77.3142 0.279316 80.8457 0.0244141ZM239.229 0.374023C244.053 0.370833 249.434 -0.00629292 253.227 3.57031C255.647 5.85458 256.571 9.46073 256.603 12.6904C256.638 16.4991 255.912 19.6485 253.245 22.4307C249.381 25.9478 244.148 25.5937 239.283 25.5908L231.236 25.5781L231.239 0.383789L239.229 0.374023ZM153.618 0.37207C158.37 0.368994 163.848 0.0032188 167.608 3.52539C171.56 7.22516 171.801 14.6177 169.827 19.3672C169.32 20.589 168.473 21.5894 167.571 22.5371C164.221 25.9105 157.79 25.5914 153.433 25.5889L145.674 25.5771L145.682 0.381836L153.618 0.37207ZM43.8408 0.382812C43.8437 8.58539 44.0176 17.4291 43.8154 25.5781L37.6562 25.5762C35.3762 20.5781 33.3324 15.2681 31.1064 10.2412C30.3291 8.48598 28.8405 4.60234 27.917 3.14062C27.7452 10.3882 27.9011 18.2764 27.9004 25.5752L24.3535 25.5791L24.3604 0.383789H30.5518L36.6611 14.7041C37.6796 17.1006 39.0971 20.671 40.2568 22.9199C40.4662 15.7125 40.2902 7.65542 40.2891 0.382812H43.8408ZM141.414 25.5791H135.213L128.739 10.3467C128.276 9.26191 126.265 4.29326 125.745 3.7041L125.589 3.74512C125.401 5.06484 125.5 9.34237 125.5 10.8457V25.5781H121.965V0.383789L128.133 0.382812C130.242 5.24547 132.325 10.1195 134.383 15.0039C135.37 17.3281 136.737 20.7552 137.864 22.9277C138.068 15.7097 137.895 7.665 137.894 0.382812H141.424L141.414 25.5791ZM196.362 0.382812C196.896 2.34489 197.969 4.8961 198.611 6.90234C200.572 13.0219 203.241 19.4653 205.104 25.5771L201.54 25.5791C200.917 23.5142 199.967 21.0275 199.24 18.959L196.357 18.9492H188.275C187.46 21.0255 186.67 23.4479 185.959 25.5713L182.385 25.5752C183.045 23.2552 184.265 20.1734 185.062 17.8271C187.038 12.0134 189.203 6.2154 191.125 0.383789L196.362 0.382812ZM66.2295 3.72852L51.6289 3.73242V11.792H64.7637C64.993 11.8154 64.9171 11.7987 65.1113 11.9844C65.2449 12.7713 65.1813 14.2714 65.168 15.126L51.6299 15.127L51.6289 25.5781L48.0742 25.5771L48.0811 0.382812L66.2305 0.381836L66.2295 3.72852ZM263.271 25.5781H259.727V0.381836H263.283L263.271 25.5781ZM91.0322 11.1875C90.5038 3.73375 85.2383 3.29422 79.1182 3.70996C77.1491 4.03044 74.7521 4.60854 73.6338 6.37988C71.3609 9.98132 71.2172 18.1629 74.9707 20.8535C77.212 22.4597 81.6771 22.6614 84.2314 22.2314C90.57 21.7511 91.3981 16.3528 91.0322 11.1875ZM289.194 11.3877C288.655 3.78631 283.569 3.30084 277.273 3.70703C275.198 4.03512 273.11 4.49558 271.786 6.34375C270.042 8.77967 269.961 13.0062 270.377 15.8623C270.67 17.8637 271.424 19.572 273.067 20.834C275.202 22.4731 279.752 22.6508 282.291 22.2402L282.312 22.2363C288.521 21.7801 289.559 16.5259 289.194 11.3877ZM167.284 13.7578C168.389 1.83692 157.558 3.70636 149.253 3.72949C149.113 5.3502 149.201 8.46756 149.202 10.1797L149.209 22.2109C153.898 22.2237 161.647 22.9767 165.152 20.0859C167.169 18.0062 167.041 16.3844 167.284 13.7578ZM250.625 5.83984C247.314 2.97506 239.087 3.7175 234.822 3.72949C234.718 5.87139 234.781 8.33682 234.782 10.5166L234.786 22.21C239.255 22.223 247.699 22.9892 250.856 19.9541C253.636 16.88 253.711 8.50942 250.625 5.83984ZM193.581 3.69922C192.359 7.2045 190.788 12.2226 189.426 15.5518H194.022L198.059 15.5498C197.549 14.0925 194.316 4.03371 193.685 3.73242C193.65 3.71655 193.617 3.70735 193.581 3.69922Z"
+            fill="#DFE0D3"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <div
+      class="relative z-10 mx-auto max-w-[var(--container-max)] px-[var(--page-padding-x)] pt-6 pb-8 sm:pt-10 sm:pb-12"
+    >
+      <h1
+        class="max-w-xl text-[length:clamp(2rem,4.5vw,3.5rem)] font-extralight leading-[1.12] tracking-[-0.02em] text-[var(--color-headline)]"
+        style="font-weight: 200;"
+      >
+        Searching for sounds<br />
+        beyond the horizon.
+      </h1>
+
+      <div
+        class="mt-8 max-w-[34rem] space-y-6 text-base font-light leading-[1.6] text-[var(--color-nav-muted)] sm:mt-10 sm:text-lg"
+      >
+        <p>
+          At Unfound Audio, we’re obsessed with venturing into the great beyond
+          to discover new and exciting sounds for ambient electronic musicians
+          and composers. Our goal is to craft inspiring and incredibly useful
+          plugins that can be used across a variety of genres and instruments.
+        </p>
+        <p>
+          We obsess over the details to craft sounds and effects that inspire
+          musicians. While we do utilize AI coding assistance, all of our plugins
+          are designed from the ground up by humans. Everything you read on our
+          site, you see in our UI, and all of the effect behaviors and signal
+          chains have been designed by people, not robots.
+        </p>
+        <p>
+          Because we’re a small operation, and use tools that allow us to stay
+          small, it allows us to avoid subscription fees or high costs, and we
+          strive to make our plugins affordable to every musician. You won’t find
+          sales here, but you also won’t find sky high prices that justify sales
+          either. Our goal is to offer each and every plugin we create for less
+          than $50.
+        </p>
+        <p>
+          Designs, concepts, and plugins are crafted by Ben Krogh, a musician
+          and designer based in Oregon who lately is listening to
+          <span class="text-[var(--color-headline)]">Fief</span>,
+          <span class="text-[var(--color-headline)]">Bibio</span>, and
+          <span class="text-[var(--color-headline)]">Masayoshi Fujita</span>.
+        </p>
+      </div>
+
+      <figure
+        class="mt-16 bg-[#ea6324] px-8 py-8 sm:mt-24 sm:px-12 sm:py-10 md:ml-auto md:w-[62%] lg:w-[58%]"
+      >
+        <blockquote
+          class="text-xl font-light leading-[1.38] text-[var(--color-headline)] sm:text-2xl md:text-[1.75rem]"
+        >
+          “Check baby, check baby, all day round /<br />
+          I was very lost but now I’m way unfound”
+        </blockquote>
+        <figcaption
+          class="mt-3 text-xl font-light text-[var(--color-home-bg)] sm:text-2xl md:text-[1.75rem]"
+        >
+          -Kurt Vile
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const HOLD_MS = 1200;
+  const TIME_CONSTANT_S = 22;
+  const MAX_GRAIN_SCALE = 32;
+  const MAX_BLUR_STD = 11;
+  const MIN_OPACITY = 0.06;
+
+  function initAboutLogotypeFade() {
+    const logo = document.getElementById("about-logotype");
+    if (!logo) return;
+    if (logo.dataset.fadeInit === "true") return;
+    logo.dataset.fadeInit = "true";
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const filterEl = document.getElementById("about-logotype-grain");
+    const dispEl = filterEl?.querySelector<SVGFEDisplacementMapElement>("[data-about-grain-disp]");
+    const blurEl = filterEl?.querySelector<SVGFEGaussianBlurElement>("[data-about-grain-blur]");
+    if (!dispEl || !blurEl) return;
+
+    let isInView = true;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        isInView = Boolean(entry?.isIntersecting);
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(logo);
+
+    const startTime = performance.now();
+    let lastTime = startTime;
+    let ageS = 0;
+    let lastGrain = "";
+    let lastBlur = "";
+    let lastOpacity = "";
+    let filterActive = false;
+    let rafId = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (isInView && now - startTime >= HOLD_MS) {
+        ageS += dt;
+        const progress = 1 - Math.exp(-ageS / TIME_CONSTANT_S);
+        const eased = Math.pow(progress, 1.05);
+
+        const grainScale = eased * MAX_GRAIN_SCALE;
+        const blurStd = eased * MAX_BLUR_STD;
+        const opacity = 1 - eased * (1 - MIN_OPACITY);
+
+        if (blurStd >= 0.04 || grainScale >= 0.15) {
+          const grainStr = grainScale.toFixed(2);
+          const blurStr = blurStd.toFixed(2);
+          if (grainStr !== lastGrain) {
+            dispEl.setAttribute("scale", grainStr);
+            lastGrain = grainStr;
+          }
+          if (blurStr !== lastBlur) {
+            blurEl.setAttribute("stdDeviation", blurStr);
+            lastBlur = blurStr;
+          }
+          if (!filterActive) {
+            logo.style.filter = "url(#about-logotype-grain)";
+            filterActive = true;
+          }
+        }
+
+        const opacityStr = opacity.toFixed(3);
+        if (opacityStr !== lastOpacity) {
+          logo.style.opacity = opacityStr;
+          lastOpacity = opacityStr;
+        }
+
+        if (progress >= 0.998) return;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        cancelAnimationFrame(rafId);
+        observer.disconnect();
+      },
+      { once: true },
+    );
+  }
+
+  initAboutLogotypeFade();
+  document.addEventListener("astro:page-load", initAboutLogotypeFade);
+</script>
