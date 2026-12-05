@@ -50,15 +50,15 @@ const lineWords: WordMeta[][] = lines.map((line) =>
         lineWords.flat().map((word) => (
           <filter
             id={`hero-word-grain-${word.index}`}
-            x="-35%"
-            y="-45%"
-            width="170%"
-            height="190%"
+            x="-80%"
+            y="-120%"
+            width="260%"
+            height="340%"
             color-interpolation-filters="sRGB"
           >
             <feTurbulence
               type="fractalNoise"
-              baseFrequency="0.82"
+              baseFrequency="0.55"
               numOctaves="2"
               seed={word.index + 1}
               result="noise"
@@ -120,10 +120,10 @@ const lineWords: WordMeta[][] = lines.map((line) =>
 
 <script>
   const ENTER_DURATION_MS = 1350;
-  const DRIFT_TIME_CONSTANT_S = 22;
-  const MAX_GRAIN_SCALE = 13;
-  const MAX_BLUR_STD = 3.4;
-  const MIN_OPACITY = 0.45;
+  const DRIFT_TIME_CONSTANT_S = 16;
+  const MAX_GRAIN_SCALE = 32;
+  const MAX_BLUR_STD = 11;
+  const MIN_OPACITY = 0.06;
   const SNAP_SPEED = 15;
   const DRIFT_FOLLOW_SPEED = 3.5;
 
@@ -318,7 +318,7 @@ const lineWords: WordMeta[][] = lines.map((line) =>
 
           const dist = Math.hypot(s.x, s.y);
           const progress = Math.min(1, dist / maxDist);
-          const eased = Math.pow(progress, 1.15);
+          const eased = Math.pow(progress, 0.95);
 
           const grainScale = eased * MAX_GRAIN_SCALE;
           const blurStd = eased * MAX_BLUR_STD;
