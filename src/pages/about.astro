@@ -153,7 +153,7 @@ const description =
 
 <script>
   const HOLD_MS = 1200;
-  const TIME_CONSTANT_S = 22;
+  const TIME_CONSTANT_S = 16;
   const MAX_GRAIN_SCALE = 6.25;
   const MAX_BLUR_STD = 2.15;
   const MIN_OPACITY = 0.06;
@@ -197,7 +197,7 @@ const description =
       if (isInView && now - startTime >= HOLD_MS) {
         ageS += dt;
         const progress = 1 - Math.exp(-ageS / TIME_CONSTANT_S);
-        const eased = Math.pow(progress, 1.05);
+        const eased = Math.pow(progress, 0.95);
 
         const grainScale = eased * MAX_GRAIN_SCALE;
         const blurStd = eased * MAX_BLUR_STD;
